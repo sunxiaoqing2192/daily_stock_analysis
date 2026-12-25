@@ -2,18 +2,25 @@ name: 美股收盘分析推送
 on:
   workflow_dispatch:
   schedule:
-    # 冬令时：UTC 21:10（美东 16:10）
     - cron: '10 21 * * 1-5'
 
 jobs:
   run:
     runs-on: ubuntu-latest
     env:
-      STOCK_LIST: ${{ secrets.US_STOCK_LIST }}
+      STOCK_LIST: AAPL,MSFT,NVDA,^GSPC,^IXIC
       FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
       OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
     steps:
-      - name: Run DSA
-        uses: ZhuLinsen/daily_stock_analysis@main
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run analysis
+        run: python main.py
